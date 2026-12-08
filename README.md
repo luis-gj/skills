@@ -32,3 +32,7 @@ Crea `dist/camino-santiago-perfil.skill`, un zip con la carpeta de la skill. La 
 - Necesita un navegador que Claude pueda manejar (el navegador integrado de la app o Claude in Chrome), porque Gronze no responde a peticiones hechas fuera de un navegador, y `python3` para construir la página.
 - Los datos son de [Gronze.com](https://www.gronze.com): la skill lee sus páginas al usarla, de una en una, y la página generada cita la fuente. El repositorio no contiene contenido de Gronze.
 - Las altitudes se leen de los gráficos de desnivel de Gronze, así que son aproximadas (±10 m).
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, copiar, modificar y compartir estas skills, también en proyectos comerciales, siempre que mantengas el aviso de copyright y la licencia. Los datos que las skills leen de otros sitios (como Gronze.com) no están cubiertos por esta licencia y siguen siendo de sus autores.
