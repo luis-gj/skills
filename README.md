@@ -1,38 +1,39 @@
-# Skills de Claude
+# Claude skills
 
-Skills propias para Claude (claude.ai, la app de escritorio y Claude Code). Cada carpeta es una skill: un `SKILL.md` con las instrucciones y, si hace falta, `scripts/` con código que la skill ejecuta y `assets/` con plantillas.
+My own skills for Claude (claude.ai, the desktop app and Claude Code). Each folder is one skill: a `SKILL.md` with the instructions and, where needed, `scripts/` with code the skill runs and `assets/` with templates.
 
 ## Skills
 
-| Skill | Qué hace |
+| Skill | What it does |
 |---|---|
-| [camino-santiago-perfil](camino-santiago-perfil/) | Crea una página interactiva con el perfil de altitud continuo de cualquier tramo de un Camino de Santiago (etapas, poblaciones, distancias, subida y bajada, zoom por etapa) a partir de Gronze.com. |
+| [camino-santiago-perfil](camino-santiago-perfil/) | Builds an interactive page with the continuous elevation profile of any stretch of a Camino de Santiago (stages, towns, distances, ascent and descent, zoom per stage) from Gronze.com. |
 
-## Instalar una skill
+## Installing a skill
 
-- **Claude (web y escritorio):** empaquétala (abajo) y sube el archivo `.skill` donde gestionas tus skills en Claude.
-- **Claude Code:** copia la carpeta de la skill a `~/.claude/skills/` (para todos tus proyectos) o a `.claude/skills/` dentro de un proyecto.
+- **Claude (web and desktop):** package it (see below) and upload the `.skill` file wherever you manage your skills in Claude.
+- **Claude Code:** copy the skill's folder to `~/.claude/skills/` (for all your projects) or to `.claude/skills/` inside a project.
 
-## Empaquetar
+## Packaging
 
 ```bash
-./empaquetar.sh camino-santiago-perfil
+./package.sh camino-santiago-perfil
 ```
 
-Crea `dist/camino-santiago-perfil.skill`, un zip con la carpeta de la skill. La carpeta `dist/` no se sube al repositorio.
+Creates `dist/camino-santiago-perfil.skill`, a zip of the skill's folder. The `dist/` folder is not committed to the repository.
 
-## Añadir una skill nueva
+## Adding a new skill
 
-1. Crea una carpeta con el nombre de la skill (en minúsculas y con guiones) y dentro un `SKILL.md` con `name` y `description` en la cabecera.
-2. Añádela a la tabla de arriba.
-3. Empaquétala para instalarla en Claude.
+1. Create a folder named after the skill (lowercase, with hyphens) containing a `SKILL.md` with `name` and `description` in its header.
+2. Add it to the table above.
+3. Package it to install it in Claude.
 
-## Notas sobre camino-santiago-perfil
+## Notes on camino-santiago-perfil
 
-- Necesita un navegador que Claude pueda manejar (el navegador integrado de la app o Claude in Chrome), porque Gronze no responde a peticiones hechas fuera de un navegador, y `python3` para construir la página.
-- Los datos son de [Gronze.com](https://www.gronze.com): la skill lee sus páginas al usarla, de una en una, y la página generada cita la fuente. El repositorio no contiene contenido de Gronze.
-- Las altitudes se leen de los gráficos de desnivel de Gronze, así que son aproximadas (±10 m).
+- The skill's instructions and the pages it generates are in Spanish.
+- It needs a browser that Claude can drive (the app's built-in browser or Claude in Chrome), because Gronze does not respond to requests made outside a browser, and `python3` to build the page.
+- The data comes from [Gronze.com](https://www.gronze.com): the skill reads its pages when it runs, one at a time, and the generated page cites the source. The repository contains no Gronze content.
+- Altitudes are read from Gronze's elevation charts, so they are approximate (±10 m).
 
-## Licencia
+## License
 
-[MIT](LICENSE): puedes usar, copiar, modificar y compartir estas skills, también en proyectos comerciales, siempre que mantengas el aviso de copyright y la licencia. Los datos que las skills leen de otros sitios (como Gronze.com) no están cubiertos por esta licencia y siguen siendo de sus autores.
+[MIT](LICENSE): you may use, copy, modify and share these skills, including in commercial projects, as long as you keep the copyright notice and the license. Data the skills read from other sites (such as Gronze.com) is not covered by this license and remains the property of its authors.
