@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, practical field card for people who will walk this stretch.
+   IDEA: the long elevation strip printed along the foot of a Camino route map.
+   PICTURE: one full-width continuous profile, stages shaded, towns pinned, zoomable by stage.
+   COLOUR and TYPE: Camino signage blue leads on white; shell yellow only for extra stops. Barlow, road-sign lettering.
+   LAYOUT: title and key figures, stage switcher, the strip, then stage and town tables. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1626);--band:light-dark(#f3f6fb,#14203a);
+--ink:light-dark(#14213d,#eef1f6);--ink2:light-dark(#56607a,#9ba6bd);
+--grid:light-dark(#e3e8f0,#25314a);--axis:light-dark(#b4bdcc,#40506e);
+--blue:light-dark(#1f56b3,#5b93f2);--yellow:light-dark(#f2b400,#f5c33b);
+--tip:light-dark(#ffffff,#18243d);--line:light-dark(rgba(20,33,61,.12),rgba(255,255,255,.12))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.05;text-wrap:balance;margin:0 0 10px}
+h2{font-weight:600;font-size:22px;margin:0 0 12px}
+.lead{color:var(--ink2);max-width:68ch;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:10px 40px;margin:22px 0 0;padding:0}
+.figs div{display:flex;flex-direction:column}
+.figs dt{order:2;color:var(--ink2);font-size:14px}
+.figs dd{margin:0;font-size:28px;font-weight:600;line-height:1.1;white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:500;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.seg button:focus-visible,#fig rect:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink2);font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.cap{color:var(--ink2);font-size:15px;margin:0 0 8px;min-height:1.5em}
+.fig{position:relative;height:460px;touch-action:pan-y}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gl{stroke:var(--grid);stroke-width:1}.ax{stroke:var(--axis);stroke-width:1}
+.tk{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+.stt{fill:var(--ink);font-size:13px;font-weight:600}.stl{cursor:pointer}
+.sb{stroke:var(--axis);stroke-width:1;stroke-dasharray:3 3}
+.pl{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
+.ld{stroke:var(--ink2);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.tl{fill:var(--ink2);font-size:12px}.tl.end{fill:var(--ink);font-weight:600;font-size:13px}
+.ch{stroke:var(--ink);stroke-width:1;opacity:.5}.cd{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap}
+.tip b{display:block;font-size:20px}.tip span{display:block;color:var(--ink2)}
+.hint{color:var(--ink2);font-size:14px;margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{color:var(--ink2);font-weight:500;font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.grp th{background:var(--band);font-weight:600;padding-top:10px}
+tr.tot td{font-weight:600;border-bottom:0}
+.stop{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--yellow);margin-right:6px;vertical-align:1px}
+.note{color:var(--ink2);font-size:14px;max-width:80ch}
+.note a{color:var(--blue)}
+@media(max-width:600px){.fig{height:400px}.figs dd{font-size:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}.stack td.n{text-align:start}.stack tr.grp{display:table-row}}
+@media(prefers-reduced-motion:no-preference){.pl{animation:draw 1s ease-out}@keyframes draw{from{opacity:0}to{opacity:1}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band">
+<h1>{{H1}}</h1>
+<p class="lead">{{LEAD}}</p>
+<dl class="figs">{{FIGS}}</dl>
+
+<div class="bar">
+<div class="seg" id="seg" role="group" aria-label="Elegir tramo"></div>
+<div class="key">
+<span><i style="background:var(--blue)"></i>Inicio o fin de etapa</span>
+{{KEY_STOP}}<span><i style="border:2px solid var(--blue)"></i>Población</span>
+</div>
+</div>
+<p class="cap" id="cap">{{CAP_ALL}}</p>
+<div class="fig" id="fig"><svg role="img" aria-label="{{SVG_LABEL}}"></svg><div class="tip" id="tip"></div></div>
+<p class="hint">Pasa el ratón o el dedo por el perfil para ver el kilómetro y la altitud. Toca el nombre de una etapa, o los botones de arriba, para ampliarla.</p>
+</section>
+
+<section class="band grid2">
+<div>
+<h2>Etapas (según Gronze)</h2>
+<table class="stack"><thead><tr><th>Etapa</th><th>Tramo</th><th class="n">Km</th><th class="n">Acumulado</th><th class="n">Subida</th><th class="n">Bajada</th><th class="n">Duración</th><th class="n">Dificultad</th></tr></thead><tbody id="stb"></tbody></table>
+</div>
+<div>
+<h2>Poblaciones y distancias</h2>
+<table class="stack"><thead><tr><th>Población</th><th class="n">Km en la etapa</th><th class="n">Acumulado</th><th class="n">Altitud aprox.</th><th class="n">Hasta la siguiente</th></tr></thead><tbody id="ttb"></tbody></table>
+</div>
+<p class="note">{{NOTE}}</p>
+</section>
+
+<script>
+{
+const D={{DATA}};
+const S=D.stages;
+let acc=0;S.forEach(s=>{s.off=acc;acc=Math.round((acc+s.km)*10)/10});
+const TOT=acc;
+const fmt=(v,d=1)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const P=[];S.forEach(s=>s.alts.forEach((a,j)=>P.push([Math.round((s.off+j/10)*10)/10,a])));
+const AMAX=Math.max(...P.map(p=>p[1]));
+const Y1=Math.max(100,AMAX*1.06),YSTEP=[100,200,250,500,1000].find(st=>Math.floor(Y1/st)<=5)||1000;
+const altAt=k=>{let lo=0,hi=P.length-1;if(k<=P[0][0])return P[0][1];if(k>=P[hi][0])return P[hi][1];
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(P[mid][0]<=k)lo=mid;else hi=mid}
+ const[ka,aa]=P[lo],[kb,ab]=P[hi];return kb===ka?aa:aa+(ab-aa)*(k-ka)/(kb-ka)};
+const stageOf=k=>{let i=0;S.forEach((s,j)=>{if(k>=s.off)i=j});return i};
+const STOPS=new Set((D.stops||[]).map(norm)),LAB=new Map((D.labels||[]).map((n,i)=>[norm(n),i])),FEW=S.length<=6;
+const SHORT=Object.assign({'Santiago de Compostela':'Santiago'},D.short||{});
+const short=n=>SHORT[n]||n.replace(/\s*\(.*\)$/,'').split(/\s*\/\s*/)[0];
+const T=[];S.forEach((s,i)=>s.towns.forEach(([k,n])=>{if(i>0&&k===0)return;
+ const end=k===0||Math.abs(k-s.km)<0.05;
+ T.push({n,s:short(n),kt:Math.round((s.off+k)*10)/10,t:end?'end':STOPS.has(norm(n))?'stop':'town',l:LAB.has(norm(n)),li:LAB.get(norm(n))??0})}));
+const fig=document.getElementById('fig'),svg=fig.querySelector('svg'),tip=document.getElementById('tip'),cap=document.getElementById('cap'),seg=document.getElementById('seg');
+seg.innerHTML='<button data-v="-1" aria-pressed="true">Todo</button>'+S.map((s,i)=>`<button data-v="${i}" aria-pressed="false" aria-label="Etapa ${esc(s.label)}">${esc(s.label)}</button>`).join('');
+let v=-1,G=null,cur=null;
+const niceStep=(span,target,steps)=>steps.find(st=>span/st<=target)||steps[steps.length-1];
+
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+ const narrow=W<520,rows=3,rh=17;
+ const m={l:narrow?38:50,r:narrow?8:14,t:0,b:30};
+ const x0=v<0?0:S[v].off,x1=v<0?TOT:S[v].off+S[v].km,pw=W-m.l-m.r;
+ const X=k=>m.l+(k-x0)/(x1-x0)*pw;
+ const vis=T.filter(t=>t.kt>=x0-1e-6&&t.kt<=x1+1e-6&&(v>=0||FEW||t.t!=='town'||t.l)),placed=[];
+ // Orden de rotulado. Etapa ampliada: finales, paradas extra, el resto. Todo el tramo: inicio y final, "labels" en su orden, paradas, finales (nombres cortos antes).
+ const rk=t=>v>=0?{end:0,stop:1,town:t.l?2:3}[t.t]:t===T[0]||t===T[T.length-1]?0:t.l?1:{stop:2,end:3,town:4}[t.t];
+ const ord=[...vis].sort((a,b)=>rk(a)-rk(b)||(v<0&&rk(a)===1?a.li-b.li:0)||(v<0&&rk(a)===3?a.s.length-b.s.length:0)||a.kt-b.kt),done=new Set();
+ // Entre las posiciones libres se elige la que tape el punto de menos poblaciones prioritarias (rk<=1) aún sin colocar,
+ // pesando más las de más prioridad; a igualdad, la primera (fila baja, centrada).
+ ord.forEach(t=>{const x=X(t.kt),w=t.s.length*(t.t==='end'?7.4:6.5)+4;done.add(t);let best=null;
+  pos:for(let r=0;r<rows;r++)for(const sh of [0,-w/2+6,w/2-6]){
+   let a=x-w/2+sh,b=x+w/2+sh;if(a<2){b+=2-a;a=2}if(b>W-2){a-=b-W+2;b=W-2}
+   if(!placed.every(p=>(p.r!==r||b+8<p.a||a-8>p.b)&&!(p.r<r&&x>p.a-3&&x<p.b+3)&&!(p.r>r&&p.x>a-3&&p.x<b+3)))continue;
+   const c=ord.reduce((c,o,i)=>c+(rk(o)<=1&&!done.has(o)&&X(o.kt)>a-3&&X(o.kt)<b+3?ord.length-i:0),0);
+   if(!best||c<best.c)best={c,r,a,b};if(!c)break pos}
+  if(best)placed.push({r:best.r,a:best.a,b:best.b,x,t})});
+ m.t=26+(Math.max(0,...placed.map(p=>p.r))+1)*rh+12;
+ const ph=H-m.t-m.b,Y=a=>H-m.b-a/Y1*ph;
+ let h=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--blue);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--blue);stop-opacity:.04"/></linearGradient><clipPath id="cp"><rect x="${m.l}" y="${m.t-4}" width="${pw}" height="${ph+4}"/></clipPath></defs>`;
+ // Rótulo de etapa: la forma más larga que quepa en TODAS las etapas visibles, para que no se mezclen; si no, solo el número.
+ const sw=s=>Math.min(X(s.off+s.km),W-m.r)-Math.max(X(s.off),m.l);
+ const forms=[s=>[`${s.label} · ${short(s.from)} → ${short(s.to)}`,12],s=>[`Etapa ${s.label}`,8]];
+ const fits=(s,f)=>{const[t,p]=f(s);return sw(s)>t.length*7.4+p};
+ const lvl=forms.findIndex(f=>S.filter(s=>sw(s)>=1).every(s=>fits(s,f)));
+ S.forEach((s,i)=>{const a=Math.max(X(s.off),m.l),b=Math.min(X(s.off+s.km),W-m.r);if(b-a<1)return;
+  if(i%2)h+=`<rect x="${a}" y="${m.t}" width="${b-a}" height="${ph}" fill="var(--band)"/>`;
+  const w=b-a,lab=lvl>=0&&fits(s,forms[lvl])?forms[lvl](s)[0]:w>s.label.length*7.2+5?s.label:'';
+  h+=`<g class="stl" data-i="${i}"><rect x="${a}" y="0" width="${w}" height="24" fill="transparent"/><text x="${(a+b)/2}" y="16" text-anchor="middle" class="stt">${esc(lab)}</text></g>`;
+  if(i>0&&X(s.off)>m.l+1)h+=`<line x1="${X(s.off)}" x2="${X(s.off)}" y1="${m.t}" y2="${H-m.b}" class="sb"/>`});
+ for(let a=0;a<=Y1;a+=YSTEP){const y=Y(a);h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" class="${a?'gl':'ax'}"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" class="tk">${a}${a+YSTEP>Y1&&!narrow?' m':''}</text>`}
+ const span=x1-x0,step=v<0?niceStep(span,narrow?5:11,[5,10,20,25,50,100,200]):niceStep(span,narrow?6:13,[1,2,5,10]);
+ for(let k=0;k<=span+1e-6;k+=step){const x=X(x0+k);h+=`<line x1="${x}" x2="${x}" y1="${H-m.b}" y2="${H-m.b+4}" class="ax"/><text x="${x}" y="${H-m.b+17}" text-anchor="middle" class="tk">${k}</text>`}
+ h+=`<text x="${m.l-6}" y="${H-m.b+17}" text-anchor="end" class="tk">km</text>`;
+ const pts=P.filter(p=>p[0]>=x0-0.2&&p[0]<=x1+0.2);
+ const line=pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');
+ h+=`<g clip-path="url(#cp)"><path d="${line}L${X(pts[pts.length-1][0]).toFixed(1)},${Y(0)}L${X(pts[0][0]).toFixed(1)},${Y(0)}Z" fill="url(#gf)"/><path d="${line}" class="pl"/></g>`;
+ placed.forEach(p=>{const cy=Y(altAt(p.t.kt)),ty=m.t-8-p.r*rh;h+=`<line x1="${p.x}" x2="${p.x}" y1="${ty+4}" y2="${cy-5}" class="ld"/>`});
+ vis.forEach(t=>{const x=X(t.kt),y=Y(altAt(t.kt));
+  h+=t.t==='end'?`<circle cx="${x}" cy="${y}" r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="2"/>`:t.t==='stop'?`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--yellow)" stroke="var(--bg)" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="3.5" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.6"/>`});
+ placed.forEach(p=>{h+=`<text x="${(p.a+p.b)/2}" y="${m.t-8-p.r*rh}" text-anchor="middle" class="tl${p.t.t==='end'?' end':''}">${esc(p.t.s)}</text>`});
+ h+=`<line id="ch" class="ch" y1="${m.t}" y2="${H-m.b}" style="display:none"/><circle id="cd" r="5" class="cd" style="display:none"/><rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" tabindex="0" aria-label="Perfil de altitud: usa las flechas para recorrerlo"/>`;
+ svg.innerHTML=h;G={X,Y,x0,x1,m,W,pw};
+ if(v<0)svg.querySelectorAll('.stl').forEach(g=>g.addEventListener('click',()=>setView(+g.dataset.i)));
+ const hit=svg.querySelector('#hit');
+ const fromEv=e=>{const r=svg.getBoundingClientRect();return G.x0+(e.clientX-r.left-G.m.l)/G.pw*(G.x1-G.x0)};
+ hit.addEventListener('pointermove',e=>show(fromEv(e)));hit.addEventListener('pointerdown',e=>show(fromEv(e)));
+ hit.addEventListener('pointerleave',hide);hit.addEventListener('blur',hide);
+ hit.addEventListener('focus',()=>show(cur??G.x0));
+ hit.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();show((cur??G.x0)+d*(e.shiftKey?5:0.5))});
+ if(cur!==null&&tip.style.display==='block')show(cur);
+}
+function show(k){if(!G)return;k=Math.max(G.x0,Math.min(G.x1,k));cur=k;
+ const a=altAt(k),s=S[stageOf(Math.min(k,TOT-0.001))],nx=T.find(t=>t.kt>k+0.05),x=G.X(k),y=G.Y(a);
+ const ch=svg.querySelector('#ch'),cd=svg.querySelector('#cd');
+ ch.setAttribute('x1',x);ch.setAttribute('x2',x);ch.style.display='';cd.setAttribute('cx',x);cd.setAttribute('cy',y);cd.style.display='';
+ tip.innerHTML=`<b>${fmt(a,0)} m</b><span>km ${fmt(k)} desde ${esc(short(S[0].from))}</span><span>Etapa ${esc(s.label)} · km ${fmt(Math.max(0,k-s.off))} de ${fmt(s.km)}</span>`+(nx?`<span>${esc(nx.n)} a ${fmt(nx.kt-k)} km</span>`:'');
+ tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(x+14+tw>G.W?Math.max(0,x-14-tw):x+14)+'px';tip.style.top=(G.m.t+6)+'px'}
+function hide(){tip.style.display='none';const ch=svg.querySelector('#ch'),cd=svg.querySelector('#cd');if(ch)ch.style.display='none';if(cd)cd.style.display='none'}
+function setView(nv){v=nv;cur=null;hide();
+ seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));
+ if(v<0)cap.textContent=D.capAll;
+ else{const s=S[v];cap.textContent=`Etapa ${s.label}: ${s.from} → ${s.to} · ${fmt(s.km)} km`+(s.up!=null?` · +${s.up} m / −${s.down} m`:'')+(s.h?` · ${s.h}`:'')+' (eje: km de la etapa)'}
+ draw()}
+seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setView(+b.dataset.v)));
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+const sum=f=>S.every(s=>s[f]!=null)?S.reduce((t,s)=>t+s[f],0):null;
+const UP=sum('up'),DOWN=sum('down');
+document.getElementById('stb').innerHTML=S.map(s=>`<tr><td>${esc(s.label)}</td><td>${esc(s.from)} → ${esc(s.to)}</td><td class="n">${fmt(s.km)}</td><td class="n">${fmt(s.off+s.km)}</td><td class="n">${s.up!=null?'+'+s.up+' m':''}</td><td class="n">${s.down!=null?'−'+s.down+' m':''}</td><td class="n">${esc(s.h)}</td><td class="n">${esc(s.diff)}</td></tr>`).join('')
+ +`<tr class="tot"><td></td><td>Total</td><td class="n">${fmt(TOT)}</td><td class="n"></td><td class="n">${UP!=null?'+'+UP+' m':''}</td><td class="n">${DOWN!=null?'−'+DOWN+' m':''}</td><td class="n"></td><td class="n"></td></tr>`;
+document.getElementById('ttb').innerHTML=S.map(s=>`<tr class="grp"><th colspan="5">Etapa ${esc(s.label)} · ${esc(s.from)} → ${esc(s.to)}</th></tr>`+s.towns.map(([k,n],j)=>{const nx=s.towns[j+1],st=STOPS.has(norm(n));
+ return `<tr><td>${st?'<span class="stop" aria-hidden="true"></span>':''}${esc(n)}${st?' ('+esc(D.stopLabel||'parada extra').toLowerCase()+')':''}</td><td class="n">${fmt(k)}</td><td class="n">${fmt(s.off+k)}</td><td class="n">≈ ${fmt(altAt(s.off+k),0)} m</td><td class="n">${nx?fmt(nx[0]-k)+' km':'fin de etapa'}</td></tr>`}).join('')).join('');
+}
+</script>
+</body>
+</html>
